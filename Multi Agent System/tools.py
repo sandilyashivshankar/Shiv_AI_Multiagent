@@ -47,7 +47,8 @@ def web_search(query: str) -> str:
         return "\n----\n".join(output)
 
     except Exception as e:
-        return f"Web search failed: {str(e)}"
+        # Do not turn provider failures into apparent search results.
+        raise RuntimeError(f"Tavily web search failed: {type(e).__name__}: {e}") from e
 
 
 @tool
