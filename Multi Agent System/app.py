@@ -1,30 +1,13 @@
 
 import os
+import traceback
 from datetime import datetime
 
 import streamlit as st
 from dotenv import load_dotenv
 
 # ============================================================
-# ENVIRONMENT
-# ============================================================
-
-load_dotenv()
-
-# Check API keys
-if not os.getenv("MISTRAL_API_KEY"):
-    st.error("MISTRAL_API_KEY is missing. Please add it to your .env file.")
-    st.stop()
-
-if not os.getenv("TAVILY_API_KEY"):
-    st.error("TAVILY_API_KEY is missing. Please add it to your .env file.")
-    st.stop()
-
-from pipeline import run_research_pipeline
-
-
-# ============================================================
-# PAGE CONFIG
+# PAGE CONFIG + ENVIRONMENT
 # ============================================================
 
 st.set_page_config(
@@ -33,6 +16,46 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+load_dotenv()
+
+
+def get_secret(name: str, default: str | None = None) -> str | None:
+    """Read a setting from environment variables or Streamlit secrets."""
+    value = os.getenv(name)
+    if value:
+        return value
+
+    try:
+        value = st.secrets.get(name, default)
+    except Exception:
+        value = default
+
+    if value:
+        # Existing modules use os.getenv(), so expose Streamlit secrets to
+        # those modules without writing credentials to disk.
+        os.environ[name] = str(value)
+
+    return str(value) if value else default
+
+
+missing_keys = [
+    key for key in ("MISTRAL_API_KEY", "TAVILY_API_KEY")
+    if not get_secret(key)
+]
+
+if missing_keys:
+    st.error("Required API credentials are missing.")
+    st.info(
+        "Add these names under Streamlit Cloud → App settings → Secrets, "
+        "or add them to your local .env file: "
+        + ", ".join(missing_keys)
+    )
+    st.stop()
+
+# Import after secrets are loaded because agents.py and tools.py read
+# credentials from environment variables during module initialization.
+from pipeline import run_research_pipeline
 
 
 # ============================================================
@@ -304,7 +327,7 @@ if start_research:
             )
 
             with st.expander("🔧 Technical Error Details", expanded=True):
-                st.code(f"{type(e).__name__}: {error_message}")
+                st.code(traceback.format_exc())
 
             if "MISTRAL_API_KEY" in error_message:
                 st.info(
