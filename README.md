@@ -154,12 +154,23 @@ The Critic evaluates the generated report using a score out of 10, lists strengt
 
 ## 🔐 Environment Variables
 
-Create a `.env` file and add your API credentials:
+Create a `.env` file in the repository root (use `.env.example` as a template):
 
 ```env
 MISTRAL_API_KEY=your_mistral_api_key
 TAVILY_API_KEY=your_tavily_api_key
+MISTRAL_MODEL=mistral-small-latest
 ```
+
+For Streamlit Community Cloud, open your app's **Settings → Secrets** and add the same values in TOML format:
+
+```toml
+MISTRAL_API_KEY = "your_mistral_api_key"
+TAVILY_API_KEY = "your_tavily_api_key"
+MISTRAL_MODEL = "mistral-small-latest"
+```
+
+Never commit `.env` or `.streamlit/secrets.toml`. Both are excluded by `.gitignore`.
 
 The application reads these values from environment variables and raises an error when the required keys are missing. fileciteturn7file0 fileciteturn9file0
 
@@ -200,7 +211,7 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create `.env` in the project directory and add your Mistral and Tavily API keys.
+Copy `.env.example` to `.env` and fill in your Mistral and Tavily API keys. For Streamlit Community Cloud, add these values under **App settings → Secrets** instead.
 
 ### 5. Start the Streamlit application
 
