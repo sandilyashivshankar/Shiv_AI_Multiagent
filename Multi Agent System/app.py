@@ -296,19 +296,37 @@ if start_research:
 
             error_message = str(e)
 
-            st.error(
-                "❌ Research pipeline failed."
+            st.error("❌ Research pipeline failed.")
+
+            st.warning(
+                "The failure occurred while contacting a provider or "
+                "running a research step. Check the details below."
             )
 
-            st.info(
-                "Please check your API keys, dependencies "
-                "and agent configuration."
-            )
+            with st.expander("🔧 Technical Error Details", expanded=True):
+                st.code(f"{type(e).__name__}: {error_message}")
 
-            with st.expander(
-                "🔧 Technical Error Details"
-            ):
-                st.write(error_message)
+            if "MISTRAL_API_KEY" in error_message:
+                st.info(
+                    "Add MISTRAL_API_KEY to Streamlit Cloud → App settings "
+                    "→ Secrets. Do not paste the key into source code."
+                )
+            elif "TAVILY_API_KEY" in error_message:
+                st.info(
+                    "Add TAVILY_API_KEY to Streamlit Cloud → App settings "
+                    "→ Secrets. Do not paste the key into source code."
+                )
+            elif "401" in error_message or "unauthorized" in error_message.lower():
+                st.info(
+                    "The provider rejected the credential. Check that the "
+                    "key is active, copied completely, and belongs to the "
+                    "configured provider."
+                )
+            elif "429" in error_message or "rate limit" in error_message.lower():
+                st.info(
+                    "The provider rate limit or account quota may have been "
+                    "reached. Check the provider dashboard and billing."
+                )
 
 
 # ============================================================
